@@ -1,4 +1,7 @@
+"use client";
+
 import Link from "next/link";
+import { useState } from "react";
 
 const students = [
   { name: "Ahmed Khan", batch: "2024-A", amountDue: "PKR 5,000" },
@@ -16,6 +19,18 @@ const cards = [
 ];
 
 export default function HomePage() {
+  const [sent, setSent] = useState<Set<string>>(new Set());
+  const [banner, setBanner] = useState<string | null>(null);
+
+  function sendReminder(name: string) {
+    setSent((prev) => {
+      const next = new Set(prev);
+      next.add(name);
+      return next;
+    });
+    setBanner(name);
+  }
+
   return (
     <main className="min-h-screen bg-gray-50">
       <div className="mx-auto max-w-5xl px-4 py-6 sm:px-6">
@@ -38,6 +53,27 @@ export default function HomePage() {
           ))}
         </section>
 
+        {banner && (
+          <div className="mt-4 flex items-start justify-between gap-4 rounded-xl border border-emerald-200 bg-emerald-50 p-4">
+            <div>
+              <p className="text-sm font-medium text-emerald-800">
+                ✓ Reminder sent to {banner}&apos;s parent on WhatsApp
+              </p>
+              <p className="mt-1 text-xs text-emerald-600">
+                (Simulated in this demo — real WhatsApp activates after launch.)
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setBanner(null)}
+              aria-label="Dismiss"
+              className="text-lg leading-none text-emerald-600 hover:text-emerald-800"
+            >
+              ✕
+            </button>
+          </div>
+        )}
+
         <section className="mt-6 overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
           <div className="border-b border-gray-200 px-5 py-4">
             <h2 className="text-lg font-semibold text-slate-900">Recent Student Records</h2>
@@ -59,12 +95,19 @@ export default function HomePage() {
                     <td className="px-5 py-4 text-gray-600">{student.batch}</td>
                     <td className="px-5 py-4 text-gray-600">{student.amountDue}</td>
                     <td className="px-5 py-4 text-right">
-                      <button
-                        type="button"
-                        className="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-emerald-700"
-                      >
-                        Send Reminder
-                      </button>
+                      {student.amountDue === "PKR 0" ? (
+                        <span className="text-xs font-semibold text-emerald-600">Paid ✓</span>
+                      ) : sent.has(student.name) ? (
+                        <span className="text-xs font-semibold text-emerald-600">✓ Reminder sent</span>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => sendReminder(student.name)}
+                          className="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-emerald-700"
+                        >
+                          Send Reminder
+                        </button>
+                      )}
                     </td>
                   </tr>
                 ))}
